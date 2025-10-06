@@ -5,17 +5,17 @@ Basic Object Orientated Software Engineering (BOOSE).
 
 Fill in the fields below.
 
-## Your Name
-## Your Group
+## Malaeka Shahbaz
+## Group 3 
 Each element is covered in the weekly sessions, using the BOOSE library source code as an example.  
 I will discuss how I implemented the more difficult elements (like the parser, implementing loops etc.)  
 Keep your progress up to date below. Put "DONE" after each section, when you have done it.  
 The number in brackets represents the component that each element contributes to.
 # Checkpoint
 #### 1 Version Control (1) 
-	At least two documented commits to provided on GitHub Classroom BEFORE 12pm 7th October.
-	At least 5 documented commits.
-	Readme.md file filled in correctly.
+	At least two documented commits to provided on GitHub Classroom BEFORE 12pm 7th October. done 
+	At least 5 documented commits. Done
+	Readme.md file filled in correctly. Done
 #### 2 Unit Tests for basic drawing commands above (1) 
 	Unit Test for moveto command (variables storing pen position are correct)
 	Unit Test for drawTo command (variables storing pen position are correct)
