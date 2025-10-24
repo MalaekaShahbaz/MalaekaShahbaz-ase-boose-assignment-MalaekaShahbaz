@@ -1,5 +1,3 @@
-
-
 using BOOSE;
 using Microsoft.VisualBasic;
 using System.Diagnostics;
@@ -20,7 +18,7 @@ namespace BooseApp
             Debug.WriteLine("starting BOOSE.app");
             Debug.WriteLine(AboutBOOSE.about());
             myCanvas = new IAppCanvas(640,480);
-            Factory = new CommandFactory();
+            Factory = new AppCommandFactory();
             Program = new StoredProgram(myCanvas);
             Parser = new Parser(Factory, Program);
         }

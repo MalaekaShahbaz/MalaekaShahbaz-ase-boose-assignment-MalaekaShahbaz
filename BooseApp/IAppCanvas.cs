@@ -82,7 +82,7 @@ namespace BooseApp
 
         public void SetColour(int red, int green, int blue)
         {
-            throw new NotImplementedException();
+          Pen.Color = Color.FromArgb(red, green, blue);
         }
 
         public void Tri(int width, int height)
