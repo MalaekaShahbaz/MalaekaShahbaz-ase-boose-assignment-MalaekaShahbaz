@@ -37,9 +37,9 @@
             // button1
             // 
             button1.BackColor = SystemColors.Control;
-            button1.Location = new Point(29, 364);
+            button1.Location = new Point(113, 342);
             button1.Name = "button1";
-            button1.Size = new Size(75, 34);
+            button1.Size = new Size(125, 34);
             button1.TabIndex = 0;
             button1.Text = "Run";
             button1.UseVisualStyleBackColor = false;
@@ -47,20 +47,22 @@
             // 
             // pictureBox1
             // 
-            pictureBox1.Location = new Point(380, 22);
+            pictureBox1.BackColor = SystemColors.ControlLight;
+            pictureBox1.Location = new Point(380, 39);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(484, 293);
+            pictureBox1.Size = new Size(484, 337);
             pictureBox1.TabIndex = 1;
             pictureBox1.TabStop = false;
             pictureBox1.Click += pictureBox1_Click;
+            pictureBox1.Paint += pictureBox1_Paint;
             // 
             // textBox1
             // 
             textBox1.BackColor = SystemColors.Window;
-            textBox1.Location = new Point(12, 22);
+            textBox1.Location = new Point(29, 39);
             textBox1.Multiline = true;
             textBox1.Name = "textBox1";
-            textBox1.Size = new Size(329, 293);
+            textBox1.Size = new Size(331, 297);
             textBox1.TabIndex = 2;
             textBox1.TextChanged += textBox1_TextChanged;
             // 
