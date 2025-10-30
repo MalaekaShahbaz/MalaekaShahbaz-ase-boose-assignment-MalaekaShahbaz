@@ -17,7 +17,7 @@ namespace BooseApp
             InitializeComponent();
             Debug.WriteLine("starting BOOSE.app");
             Debug.WriteLine(AboutBOOSE.about());
-            myCanvas = new IAppCanvas(640,480);
+            myCanvas = new IAppCanvas(1178,719);
             Factory = new AppCommandFactory();
             Program = new StoredProgram(myCanvas);
             Parser = new Parser(Factory, Program);
@@ -32,6 +32,8 @@ namespace BooseApp
         private void button1_Click(object sender, EventArgs e)
         {
             string userInput = UserInput;
+            Parser.ParseProgram(UserInput);
+            Program.Run();
             pictureBox1.Invalidate();
         }
 
@@ -48,11 +50,9 @@ namespace BooseApp
 
         private void pictureBox1_Paint(object sender, PaintEventArgs e)
         {
-            Graphics g = e.Graphics;
-            Bitmap bmp = (Bitmap)myCanvas.getBitmap();
-            Parser.ParseProgram(UserInput);
-            Program.Run();
-            g.DrawImage(bmp, 0, 0);
+            var bmp = (Bitmap)myCanvas.getBitmap();
+       
+            e.Graphics.DrawImageUnscaled(bmp, 0, 0);
         }
     }
 }

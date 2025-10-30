@@ -9,5 +9,15 @@ namespace BooseApp
 {
     internal class AppCommandFactory : CommandFactory
     {
+        public override ICommand MakeCommand(String commandType)
+        {
+           if (commandType == "circle")
+                return new Circle();
+           if (commandType == "rect")
+                return new Rectangle();
+           if (commandType == "moveto")
+                return new MoveTo();
+           return base.MakeCommand(commandType);
+        }
     }
 }

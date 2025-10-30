@@ -20,17 +20,32 @@ namespace BooseApp
         {
             CanvasBitmap = new Bitmap(xsize, ysize);
             g = Graphics.FromImage(CanvasBitmap);
-            Xpos = 100;
-            Ypos = 100;
+            Xpos = 0;
+            Ypos = 0;
             Pen = new Pen(Color.Black);
         }
         public int Xpos { get => xPos; set => xPos = value; }
         public int Ypos { get => yPos; set => yPos = value; }
-        public object PenColour { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public object PenColour
+        {
+            
+            get => Pen.Color;
+            set
+            {
+                if (value is Color c)
+                {
+                    Pen.Color = c;
+                }
+                else if (value is int argb)
+                    Pen.Color = Color.FromArgb(argb);
+
+            }
+
+        }
 
         public void Circle(int radius, bool filled)
         {
-            g.DrawEllipse(Pen, Xpos, Ypos, radius * 2, radius * 2);
+            g.DrawEllipse(Pen, Xpos - radius, Ypos - radius, radius * 2, radius * 2);
         }
 
         public void Clear()
