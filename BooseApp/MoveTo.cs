@@ -55,6 +55,7 @@ namespace BooseApp
         /// <exception cref="CanvasException">
         /// Thrown when the command was supplied double parameters or when coordinates are negative.
         /// the exception message is intended to to be user facing and displayed in the application's error log
+        /// </exception>
         public override void Execute()
         {
             base.Execute();

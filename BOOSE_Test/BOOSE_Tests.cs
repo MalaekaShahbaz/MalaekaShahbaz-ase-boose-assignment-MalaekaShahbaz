@@ -6,9 +6,17 @@ using BOOSE;
 
 namespace BooseApp.Tests
 {
+    /// <summary>
+    /// Contains unit tests for the <see cref="IAppCanvas"/> class.
+    /// These tests validate canvas position updates, drawing behaviors, and state consistency.
+    /// </summary>
     [TestClass]
     public class IAppCanvasTests
     {
+        /// <summary>
+        /// Tests that calling <see cref="IAppCanvas.MoveTo(int, int)"/> correctly updates
+        /// the <see cref="IAppCanvas.Xpos"/> and <see cref="IAppCanvas.Ypos"/> properties.
+        /// </summary>
         [TestMethod]
         public void MoveTo_Updates_Xpos_And_Ypos()
         {
@@ -20,28 +28,41 @@ namespace BooseApp.Tests
             Assert.AreEqual(150, canvas.Ypos, "Ypos should be updated by MoveTo");
         }
 
+        /// <summary>
+        /// Verifies that calling <see cref="IAppCanvas.DrawTo(int, int)"/> updates
+        /// the <see cref="IAppCanvas.Xpos"/> and <see cref="IAppCanvas.Ypos"/> properties
+        /// even if the method throws an exception (such as <see cref="NotImplementedException"/>).
+        /// </summary>
         [TestMethod]
         public void DrawTo_Updates_Xpos_And_Ypos_EvenIfMethodThrows()
         {
             var canvas = new IAppCanvas(200, 200);
 
-            // ensure a known start position
+            // Ensure a known start position
             canvas.MoveTo(10, 10);
 
             try
             {
-                // DrawTo may throw (existing implementation throws NotImplementedException after updating state).
+                // DrawTo may throw (existing implementation may throw NotImplementedException after updating state)
                 canvas.DrawTo(50, 60);
             }
             catch (NotImplementedException)
             {
-                // swallow; we only care about state change
+                // Exception ignored; only verifying coordinate updates
             }
 
             Assert.AreEqual(50, canvas.Xpos, "Xpos should be updated by DrawTo");
             Assert.AreEqual(60, canvas.Ypos, "Ypos should be updated by DrawTo");
         }
 
+        /// <summary>
+        /// Simulates a multi-line drawing sequence to verify that a series of drawing commands
+        /// produce the expected final state of the <see cref="IAppCanvas"/>.
+        /// </summary>
+        /// <remarks>
+        /// This test acts as an integration-style test by sequentially invoking multiple
+        /// <see cref="IAppCanvas"/> methods, similar to executing a simple Boose program.
+        /// </remarks>
         [TestMethod]
         public void MultilineProgram_Sequence_Produces_Expected_FinalState()
         {
