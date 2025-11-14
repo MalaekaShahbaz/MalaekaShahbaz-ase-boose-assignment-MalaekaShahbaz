@@ -16,7 +16,7 @@ namespace BooseApp
     /// the X and Y coordinates. The command validates the parameter types and ranges and throws
     /// user facing <see cref="CanvasException"/> messages for invalid input.
     /// </remarks>
-    internal class MoveTo : CommandTwoParameters
+    public class MoveTo : CommandTwoParameters
      {
         private int x;
         private int y;

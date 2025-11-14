@@ -16,7 +16,7 @@ namespace BooseApp
     /// this class derives from <see cref="CommandTwoParameters"/> and is intended to be created by 
     /// <see cref="AppCommandFactory"/> when the parser encounters the "rect" command.
     /// </remarks>
-    internal class Rectangle : CommandTwoParameters
+    public class Rectangle : CommandTwoParameters
     {
 
         private int width;
