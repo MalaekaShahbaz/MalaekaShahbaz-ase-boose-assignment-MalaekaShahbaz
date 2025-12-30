@@ -13,24 +13,24 @@ Keep your progress up to date below. Put "DONE" after each section, when you hav
 The number in brackets represents the component that each element contributes to.
 # Checkpoint
 #### 1 Version Control (1) 
-	At least two documented commits to provided on GitHub Classroom BEFORE 12pm 7th October. done 
+	At least two documented commits to provided on GitHub Classroom BEFORE 12pm 7th October. Done 
 	At least 5 documented commits. Done
 	Readme.md file filled in correctly. Done
 #### 2 Unit Tests for basic drawing commands above (1) 
-	Unit Test for moveto command (variables storing pen position are correct)
-	Unit Test for drawTo command (variables storing pen position are correct)
-	Unit Test for a multiline program.
+	Unit Test for moveto command (variables storing pen position are correct). Done
+	Unit Test for drawTo command (variables storing pen position are correct). Done
+	Unit Test for a multiline program. Done
 #### 3 XML Comments/documentation produced (1) 
-	Fully documented with XML comments and Documentation web site produced 
+	Fully documented with XML comments and Documentation web site produced. Done
 #### 4 Exception Handling (1) 
 #### 5 Library (DLL) installed and working with reasonable user interface (2)
-	Form interface with program window, output window and run button
-	BOOSE DLL library installed 
-	call about method and display returned information in output/debug window
-	you can use System.Diagnostics to output to the debug window
+	Form interface with program window, output window and run button. Done
+	BOOSE DLL library installed. Done
+	call about method and display returned information in output/debug window. Done
+	you can use System.Diagnostics to output to the debug window. Done
 #### 6 Basic drawing commands of the library are implemented (2)
-	Moveto, circle, rect, pencolour, write.
-	Unrestricted drawing programs can be run (1unrestrictedDrawing.boose)
+	Moveto, circle, rect, pencolour, write.  Done
+	Unrestricted drawing programs can be run (1unrestrictedDrawing.boose). Done
 
 ### [You MUST fill in the this form before submission and submit your zipped up project to myBeckett](https://forms.gle/MJB6vEbgAPXC6A6G8)
 Read the hand in instructions on myBeckett carefully to ensure you are submitting everything correctly, as if you don't you may be subject to a penalty.

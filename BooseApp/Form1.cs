@@ -100,25 +100,49 @@ namespace BooseApp
                 pictureBox1.Invalidate();
             }
         }
-
+        /// <summary>
+        /// Handles the <see cref="Control.Click"/> event for <c>pictureBox1</c>.
+        /// </summary>
+        /// <param name="sender">The source of the event, typically <c>pictureBox1</c>.</param>
+        /// <param name="e">An <see cref="EventArgs"/> instance containing the event data.</param>
         private void pictureBox1_Click(object sender, EventArgs e)
         {
 
 
         }
-
+        /// <summary>
+        /// Handles the <see cref="TextBox.TextChanged"/> event for <c>textBox1</c>.
+        /// </summary>
+        /// <param name="sender">The source of the event, typically the <see cref="TextBox"/> control.</param>
+        /// <param name="e">An <see cref="EventArgs"/> instance containing the event data.</param>
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
 
         }
 
+        /// <summary>
+        /// Handles the <see cref="Control.Paint"/> event for the PictureBox, rendering the current bitmap onto the
+        /// control.
+        /// </summary>
+        /// <remarks>This method retrieves the current bitmap from the canvas and draws it unscaled at the
+        /// top-left corner of the PictureBox. Ensure that <c>myCanvas</c> is properly initialized and contains a valid
+        /// bitmap before this event is triggered.</remarks>
+        /// <param name="sender">The source of the event, typically the PictureBox control.</param>
+        /// <param name="e">A <see cref="PaintEventArgs"/> that contains the event data, including the graphics context used for
+        /// drawing.</param>
         private void pictureBox1_Paint(object sender, PaintEventArgs e)
         {
             var bmp = (Bitmap)myCanvas.getBitmap();
 
             e.Graphics.DrawImageUnscaled(bmp, 0, 0);
         }
-
+        /// <summary>
+        /// Logs an error message to the associated text box with a timestamp.
+        /// </summary>
+        /// <remarks>The message is appended to the text box with the current time in the format
+        /// "HH:mm:ss". If the method is called from a thread other than the UI thread, it will invoke itself on the UI
+        /// thread.</remarks>
+        /// <param name="message">The error message to log. Cannot be null.</param>
         private void LogError(string message)
         {
             if (textBox2 == null)
@@ -134,11 +158,21 @@ namespace BooseApp
             textBox2.AppendText($"{timestamp} - {message}{Environment.NewLine}");
         }
 
+        /// <summary>
+        /// Handles the <see cref="TextBox.TextChanged"/> event for <c>textBox2</c>.
+        /// </summary>
+        /// <param name="sender">The source of the event, typically the <see cref="TextBox"/> control.</param>
+        /// <param name="e">An <see cref="EventArgs"/> instance containing the event data.</param>
         private void textBox2_TextChanged(object sender, EventArgs e)
         {
 
         }
 
+        /// <summary>
+        /// Handles the <see cref="Control.Paint"/> event for <c>panel1</c>.
+        /// </summary>
+        /// <param name="sender">The source of the event, typically the <c>panel1</c> control.</param>
+        /// <param name="e">A <see cref="PaintEventArgs"/> that contains the event data, including the graphics context for painting.</param>
         private void panel1_Paint(object sender, PaintEventArgs e)
         {
 

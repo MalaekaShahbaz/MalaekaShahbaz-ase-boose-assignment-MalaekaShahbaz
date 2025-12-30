@@ -6,11 +6,12 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
     <Reference Include="BOOSE">
-      <HintPath>\\Mac\Home\Downloads\BOOSE.dll</HintPath>
+      <HintPath>..\..\..\..\Downloads\BOOSE.dll</HintPath>
     </Reference>
   </ItemGroup>
 

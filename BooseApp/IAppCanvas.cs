@@ -158,7 +158,7 @@ namespace BooseApp
         }
      
         /// <summary>
-        /// resets the pen position, colour & width to defaults and clears the canvas.
+        /// resets the pen position, colour &amp; width to defaults and clears the canvas.
         /// </summary>
         public void Reset()
         {

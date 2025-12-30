@@ -9,14 +9,14 @@ namespace BooseApp
 {
     /// <summary>
     /// Command that draws the Rectangle on the <see cref="Canvas"/>
-    /// validates two integer parameters (width, height) & throws user facing <see cref="CanvasException"/>
+    /// validates two integer parameters (width, height) and throws user facing <see cref="CanvasException"/>
     /// for invalid input.
     /// </summary>
     /// <remarks>
-    /// this class derives from <see cref="CommandTwoParameters"/> & is intended to be created by 
-    /// <see cref="AppCommandFactory"/> when theb parser encounters the "rect" command.
+    /// this class derives from <see cref="CommandTwoParameters"/> and is intended to be created by 
+    /// <see cref="AppCommandFactory"/> when the parser encounters the "rect" command.
     /// </remarks>
-    internal class Rectangle : CommandTwoParameters
+    public class Rectangle : CommandTwoParameters
     {
 
         private int width;
