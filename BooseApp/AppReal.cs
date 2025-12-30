@@ -14,7 +14,7 @@ namespace BooseApp
     ///  - commands: pen r,g,b   moveto x,y   circle radius   write expr
     /// Variables and numeric literals are parsed as double.
     /// </summary>
-    public class AppReal
+    public class AppReal : IInterpreter
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, double> _vars = new(StringComparer.OrdinalIgnoreCase);

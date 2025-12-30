@@ -13,7 +13,7 @@ namespace BooseApp
     /// - command: write <expr>
     /// Writes boolean text via canvas.WriteText at current pen position.
     /// </summary>
-    public class AppBool
+    public class AppBool : IInterpreter
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, bool> _vars = new(StringComparer.OrdinalIgnoreCase);

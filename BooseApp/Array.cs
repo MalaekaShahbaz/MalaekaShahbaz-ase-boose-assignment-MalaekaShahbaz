@@ -15,7 +15,7 @@ namespace BooseApp
     ///  - pen, moveto, circle, write
     /// This class is intentionally small and deterministic for UI use.
     /// </summary>
-    public class Array
+    public class Array : IInterpreter
     {
         readonly ICanvas _canvas;
 

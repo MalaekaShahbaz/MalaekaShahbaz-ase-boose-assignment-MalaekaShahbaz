@@ -13,7 +13,7 @@ namespace BooseApp
     /// - variable names may be used as arguments (e.g. circle radius, pen red,0,0)
     /// This class is intentionally small and deterministic so it can be used from UI tests.
     /// </summary>
-    public class AppInt
+    public class AppInt : IInterpreter
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, int> _vars = new(StringComparer.OrdinalIgnoreCase);
