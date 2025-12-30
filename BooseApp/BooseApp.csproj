@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <Reference Include="BOOSE">
-      <HintPath>..\..\..\..\Downloads\BOOSE.dll</HintPath>
+      <HintPath>\\Mac\Home\Downloads\BOOSE.dll</HintPath>
     </Reference>
   </ItemGroup>
 

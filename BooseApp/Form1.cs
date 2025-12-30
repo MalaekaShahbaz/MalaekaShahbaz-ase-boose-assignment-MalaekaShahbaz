@@ -69,14 +69,20 @@ namespace BooseApp
 
             try
             {
-                // detect script features (arrays first, then reals, then ints)
+                // detect script features: arrays first, then boolean, then reals, then ints
                 bool usesArray = System.Text.RegularExpressions.Regex.IsMatch(programText, @"\b(array|poke|peek)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                bool usesBool = System.Text.RegularExpressions.Regex.IsMatch(programText, @"\b(boolean|true|false)\b|&&|\|\||!", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 bool usesReal = System.Text.RegularExpressions.Regex.IsMatch(programText, @"\breal\b|\bwrite\b|\d+\.\d+", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
                 if (usesArray)
                 {
                     var arrayInterpreter = new Array(myCanvas);
                     arrayInterpreter.Run(programText);
+                }
+                else if (usesBool)
+                {
+                    var boolInterpreter = new AppBool(myCanvas);
+                    boolInterpreter.Run(programText);
                 }
                 else if (usesReal)
                 {
