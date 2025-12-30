@@ -61,17 +61,36 @@ namespace BooseApp
         public string UserInput { get => textBox1.Text; set => textBox1.Text = value; }
         private void button1_Click(object sender, EventArgs e)
         {
+            // clear visual canvas and error log before running new commands
             myCanvas.Reset();
-            string userInput = UserInput;
+            textBox2.Clear();
+
+            var programText = UserInput ?? string.Empty;
+
             try
             {
-                // parse and run the program — capture any exceptions and show them in the error log
-                Parser.ParseProgram(userInput);
-                Program.Run();
+                // detect script features (arrays first, then reals, then ints)
+                bool usesArray = System.Text.RegularExpressions.Regex.IsMatch(programText, @"\b(array|poke|peek)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                bool usesReal = System.Text.RegularExpressions.Regex.IsMatch(programText, @"\breal\b|\bwrite\b|\d+\.\d+", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                if (usesArray)
+                {
+                    var arrayInterpreter = new Array(myCanvas);
+                    arrayInterpreter.Run(programText);
+                }
+                else if (usesReal)
+                {
+                    var realInterpreter = new AppReal(myCanvas);
+                    realInterpreter.Run(programText);
+                }
+                else
+                {
+                    var intInterpreter = new AppInt(myCanvas);
+                    intInterpreter.Run(programText);
+                }
             }
             catch (Exception ex)
             {
-                // Log a short message and the full details (stack trace) to the error box and Debug output
                 LogError($"Error: {ex.Message}");
                 LogError(ex.ToString());
                 Debug.WriteLine(ex.ToString());
