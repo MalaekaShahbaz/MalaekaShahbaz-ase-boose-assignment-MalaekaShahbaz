@@ -57,31 +57,41 @@ namespace BooseApp
 
             try
             {
-                // detect script features: arrays first, then boolean, then reals, then ints
-                bool usesArray = Regex.IsMatch(programText, @"\b(array|poke|peek)\b", RegexOptions.IgnoreCase);
-                bool usesBool = Regex.IsMatch(programText, @"\b(boolean|true|false)\b|&&|\|\||!", RegexOptions.IgnoreCase);
-                bool usesReal = Regex.IsMatch(programText, @"\breal\b|\bwrite\b|\d+\.\d+", RegexOptions.IgnoreCase);
+                // Choose interpreter by feature-detection (most specific -> fallback)
+                IInterpreter interpreter;
 
-                if (usesArray)
+                if (Regex.IsMatch(programText, @"\b(array|poke|peek)\b", RegexOptions.IgnoreCase))
                 {
-                    var arrayInterpreter = new Array(myCanvas);
-                    arrayInterpreter.Run(programText);
+                    interpreter = new Array(myCanvas);
                 }
-                else if (usesBool)
+                else if (Regex.IsMatch(programText, @"\bfor\b", RegexOptions.IgnoreCase))
                 {
-                    var boolInterpreter = new AppBool(myCanvas);
-                    boolInterpreter.Run(programText);
+                    interpreter = new AppFor(myCanvas);
                 }
-                else if (usesReal)
+                else if (Regex.IsMatch(programText, @"\bwhile\b", RegexOptions.IgnoreCase))
                 {
-                    var realInterpreter = new AppReal(myCanvas);
-                    realInterpreter.Run(programText);
+                    interpreter = new AppWhile(myCanvas);
+                }
+                else if (Regex.IsMatch(programText, @"\bif\b", RegexOptions.IgnoreCase))
+                {
+                    interpreter = new Applfs(myCanvas);
+                }
+                else if (Regex.IsMatch(programText, @"\b(boolean|true|false)\b|&&|\|\||!", RegexOptions.IgnoreCase))
+                {
+                    interpreter = new AppBool(myCanvas);
+                }
+                else if (Regex.IsMatch(programText, @"\breal\b|\bwrite\b|\d+\.\d+", RegexOptions.IgnoreCase))
+                {
+                    interpreter = new AppReal(myCanvas);
                 }
                 else
                 {
-                    var intInterpreter = new AppInt(myCanvas);
-                    intInterpreter.Run(programText);
+                    // fallback to integer interpreter
+                    interpreter = new AppInt(myCanvas);
                 }
+
+                // Run the selected interpreter
+                interpreter.Run(programText);
             }
             catch (Exception ex)
             {
