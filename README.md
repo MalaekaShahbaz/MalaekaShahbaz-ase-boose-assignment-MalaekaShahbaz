@@ -45,13 +45,13 @@ Read the hand in instructions on myBeckett carefully to ensure you are submittin
 #### 3 Further Unit Testing (1)
 	Tests for full program all of the facilities completed in 5,6 and 7 below
 	It is up to you how design your tests (i.e. one test per facility or one test testing many but they must be clearly documented with XML comments)
-#### 4 Design Patterns (1)
+#### 4 Design Patterns (1) PENDING
 	Use of factory Design Pattern for command creation
 	Use of Singleton Design Pattern
 	Demonstrate the use of another design pattern of your choice
 	(for 5,6 and 7 you can click the links to see the example BOOSE programs that must be run, these are in your Portfolio. You must run the unrestricted programs and replace the image already there with an 	image of your BOOSE Interpreter running the BOOSE programs. You may show further programs in your portfolio.)
-#### 5 Replaced variables (2) \*
-	Int	
+#### 5 Replaced variables (2) \* DONE
+	Int
 	Real	
 	Array	
 #### 6 Replaced if, while, for (2) \*
