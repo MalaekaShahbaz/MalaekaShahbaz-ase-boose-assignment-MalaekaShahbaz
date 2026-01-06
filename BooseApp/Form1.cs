@@ -64,6 +64,11 @@ namespace BooseApp
                 {
                     interpreter = new Array(myCanvas);
                 }
+                // If program defines/uses methods or calls them, use AppMethods
+                else if (Regex.IsMatch(programText, @"\b(method|call)\b", RegexOptions.IgnoreCase))
+                {
+                    interpreter = new AppMethods(myCanvas);
+                }
                 else if (Regex.IsMatch(programText, @"\bfor\b", RegexOptions.IgnoreCase))
                 {
                     interpreter = new AppFor(myCanvas);
@@ -95,7 +100,7 @@ namespace BooseApp
             }
             catch (Exception ex)
             {
-                LogError($"Error: {ex.Message}");
+                LogError($"Error ({ex.GetType().Name}): {ex.Message}");
                 LogError(ex.ToString());
                 Debug.WriteLine(ex.ToString());
             }
