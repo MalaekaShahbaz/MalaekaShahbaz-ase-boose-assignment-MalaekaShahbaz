@@ -1,28 +1,49 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Globalization;
 using BOOSE;
 
 namespace BooseApp
 {
     /// <summary>
-    /// Small boolean interpreter:
-    /// - boolean declarations/assignments: "boolean a = true" or "a = b && c"
-    /// - supports literals: true, false
-    /// - operators: ! (not), && (and), || (or), parentheses
-    /// - command: write <expr>
-    /// Writes boolean text via canvas.WriteText at current pen position.
+    /// Small boolean expression interpreter.
     /// </summary>
-    public class AppBool : IInterpreter
+    /// <remarks>
+    /// Supports:
+    /// - boolean declarations/assignments: <c>boolean a = true</c> or <c>a = b && c</c>
+    /// - literals: <c>true</c>, <c>false</c>
+    /// - operators: <c>!</c> (not), <c>&amp;&amp;</c> (and), <c>||</c> (or), parentheses
+    /// - command: <c>write &lt;expr&gt;</c> — writes boolean text via the provided canvas
+    ///   (<see cref="BOOSE.ICanvas.WriteText"/>) at the current pen position.
+    /// Additionally supports simple drawing commands: <c>pen</c>, <c>moveto</c>, <c>circle</c>, <c>rect</c>.
+    /// Variables are stored case-insensitively.
+    /// </remarks>
+    public class AppBool : IInterpreter                 
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, bool> _vars = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="AppBool"/>.
+        /// </summary>
+        /// <param name="canvas">Canvas used for output; must not be <c>null</c>.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <c>null</c>.</exception>
         public AppBool(ICanvas canvas)
         {
             _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));
         }
 
+        /// <summary>
+        /// Execute a multi-line boolean program.
+        /// </summary>
+        /// <param name="program">
+        /// Program text. Lines are split by LF and trimmed. <c>null</c> is ignored.
+        /// </param>
+        /// <remarks>
+        /// Each non-empty, non-comment line is processed by <see cref="ProcessLine"/>.
+        /// Comment lines start with <c>//</c> or <c>*</c>.
+        /// </remarks>
         public void Run(string program)
         {
             if (program == null) return;
@@ -36,9 +57,21 @@ namespace BooseApp
             }
         }
 
+        /// <summary>
+        /// Process a single trimmed line of program input.
+        /// </summary>
+        /// <param name="line">A single program line (not null/empty).</param>
+        /// <remarks>
+        /// Recognizes:
+        /// - <c>boolean &lt;name&gt;[ = &lt;expr&gt;]</c> declarations,
+        /// - assignments <c>&lt;name&gt; = &lt;expr&gt;</c>,
+        /// - <c>write &lt;expr&gt;</c> which writes a boolean string to the canvas,
+        /// - drawing commands: <c>pen</c>, <c>moveto</c>, <c>circle</c>, <c>rect</c>.
+        /// </remarks>
+        /// <exception cref="FormatException">Thrown for malformed statements.</exception>
         void ProcessLine(string line)
         {
-            var parts = SplitTokens(line);
+            var parts = SplitTokens(line.Replace(",", " , "));
             if (parts.Count == 0) return;
 
             // boolean declaration: boolean name [= expr]
@@ -68,6 +101,43 @@ namespace BooseApp
             }
 
             var cmd = parts[0].ToLowerInvariant();
+
+            // drawing commands support (simple integer args)
+            if (cmd == "pen")
+            {
+                var args = ParseCommaSeparated(JoinTokens(parts, 1, parts.Count - 1));
+                if (args.Count != 3) throw new FormatException("pen requires 3 arguments");
+                var r = EvalInt(args[0]); var g = EvalInt(args[1]); var b = EvalInt(args[2]);
+                _canvas.SetColour(r, g, b);
+                return;
+            }
+
+            if (cmd == "moveto")
+            {
+                var args = ParseCommaSeparated(JoinTokens(parts, 1, parts.Count - 1));
+                if (args.Count != 2) throw new FormatException("moveto requires 2 arguments");
+                var x = EvalInt(args[0]); var y = EvalInt(args[1]);
+                _canvas.MoveTo(x, y);
+                return;
+            }
+
+            if (cmd == "circle")
+            {
+                var expr = JoinTokens(parts, 1, parts.Count - 1);
+                var r = EvalInt(expr);
+                _canvas.Circle(r, false);
+                return;
+            }
+
+            if (cmd == "rect")
+            {
+                var args = ParseCommaSeparated(JoinTokens(parts, 1, parts.Count - 1));
+                if (args.Count != 2) throw new FormatException("rect requires 2 arguments");
+                var w = EvalInt(args[0]); var h = EvalInt(args[1]);
+                _canvas.Rect(w, h, false);
+                return;
+            }
+
             if (cmd == "write")
             {
                 if (parts.Count < 2) throw new FormatException("write requires an expression");
@@ -101,7 +171,7 @@ namespace BooseApp
                     if (sb.Length > 0) { res.Add(sb.ToString()); sb.Clear(); }
                     res.Add("||"); i++;
                 }
-                else if (c == '!' || c == '(' || c == ')')
+                else if (c == '!' || c == '(' || c == ')' || c == ',' || c == '+' || c == '-' || c == '*' || c == '/')
                 {
                     if (sb.Length > 0) { res.Add(sb.ToString()); sb.Clear(); }
                     res.Add(c.ToString());
@@ -127,6 +197,28 @@ namespace BooseApp
             return sb.ToString();
         }
 
+        List<string> ParseCommaSeparated(string tokenized)
+        {
+            var tokens = SplitTokens(tokenized);
+            var list = new List<string>();
+            var sb = new StringBuilder();
+            foreach (var t in tokens)
+            {
+                if (t == ",")
+                {
+                    list.Add(sb.ToString().Trim());
+                    sb.Clear();
+                }
+                else
+                {
+                    if (sb.Length > 0) sb.Append(' ');
+                    sb.Append(t);
+                }
+            }
+            if (sb.Length > 0) list.Add(sb.ToString().Trim());
+            return list;
+        }
+
         bool EvalBool(string expr)
         {
             // shunting-yard for boolean expressions, then evaluate RPN
@@ -143,7 +235,6 @@ namespace BooseApp
                 }
                 else if (IsOperator(t))
                 {
-                    // handle precedence: '!' (unary, highest, right-assoc), '&&' (2, left), '||' (1, left)
                     while (ops.Count > 0 && ops.Peek() != "(" && (
                         (IsBinaryOperator(ops.Peek()) && Precedence(ops.Peek()) >= Precedence(t)) ||
                         (ops.Peek() == "!" && Precedence(ops.Peek()) > Precedence(t))
@@ -209,6 +300,29 @@ namespace BooseApp
 
             if (stack.Count != 1) throw new FormatException("Invalid boolean expression evaluation");
             return stack.Pop();
+        }
+
+        int EvalInt(string expr)
+        {
+            // minimal integer evaluator used for drawing arguments:
+            // supports single integer literals, single identifiers mapped from boolean vars (true=1,false=0)
+            var tokens = SplitTokens(expr);
+            if (tokens.Count == 0) throw new FormatException("Empty integer expression");
+            if (tokens.Count == 1)
+            {
+                var t = tokens[0];
+                if (int.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)) return n;
+                if (string.Equals(t, "true", StringComparison.OrdinalIgnoreCase)) return 1;
+                if (string.Equals(t, "false", StringComparison.OrdinalIgnoreCase)) return 0;
+                if (_vars.TryGetValue(t, out var bv)) return bv ? 1 : 0;
+                throw new FormatException($"Invalid integer expression '{expr}'");
+            }
+
+            // fallback: try to evaluate a simple expression without full shunting-yard:
+            // join and attempt to parse as integer
+            var joined = JoinTokens(tokens, 0, tokens.Count);
+            if (int.TryParse(joined, NumberStyles.Integer, CultureInfo.InvariantCulture, out var r)) return r;
+            throw new FormatException($"Unsupported integer expression '{expr}'");
         }
 
         static bool IsIdentifier(string s)

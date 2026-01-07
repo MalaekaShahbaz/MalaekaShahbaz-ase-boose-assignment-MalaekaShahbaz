@@ -25,6 +25,11 @@ namespace BooseApp
         readonly Dictionary<string, int[]> _intArrays = new(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string, double[]> _realArrays = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Array"/> interpreter.
+        /// </summary>
+        /// <param name="canvas">Canvas to draw on; must not be <c>null</c>.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <c>null</c>.</exception>
         public Array(ICanvas canvas)
         {
             _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));

@@ -8,28 +8,47 @@ namespace BooseApp
 {
     /// <summary>
     /// Interpreter that supports simple integer variables and structured if/else/end if blocks.
+    /// </summary>
+    /// <remarks>
     /// Recognises:
     ///   - int declarations / assignments (e.g. "int control = 50", "control = 10")
-    ///   - comparisons in if conditions: ==, !=, <=, >=, <, >
+    ///   - comparisons in if conditions: ==, !=, <=, >=, &lt;, &gt;
     ///   - nested if/else blocks using:
-    ///         if <cond>
+    ///         if &lt;cond&gt;
     ///           ...
     ///         else
     ///           ...
     ///         end if
     ///   - drawing commands inside blocks: pen, moveto, circle, rect
-    /// Implements IInterpreter.
-    /// </summary>
+    /// Implements <see cref="IInterpreter"/>.
+    /// </remarks>
     public class Applfs : IInterpreter
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, int> _vars = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="Applfs"/>.
+        /// </summary>
+        /// <param name="canvas">Canvas used for drawing; must not be <c>null</c>.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <c>null</c>.</exception>
         public Applfs(ICanvas canvas)
         {
             _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));
         }
 
+        /// <summary>
+        /// Execute the supplied program text.
+        /// </summary>
+        /// <param name="program">
+        /// Program text. Lines are normalized to LF and split. Comments start with <c>//</c> or <c>*</c>.
+        /// </param>
+        /// <remarks>
+        /// The method maintains an execution stack to support nested if/else branches; only statements
+        /// inside an active branch are executed. Recognised commands inside active branches:
+        /// <c>int</c> declarations, assignments, and drawing commands.
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown when block terminators are mismatched.</exception>
         public void Run(string program)
         {
             if (program == null) return;
@@ -167,13 +186,24 @@ namespace BooseApp
         }
 
         // ----- helpers -----
+        /// <summary>
+        /// Context information for a nested if/else block.
+        /// </summary>
         record BlockContext
         {
+            /// <summary>Whether parent block allows execution of branches at this level.</summary>
             public bool ParentAllows;
+            /// <summary>Whether the current branch is active (lines executed).</summary>
             public bool Active;
+            /// <summary>Whether any branch in this if/else chain has already been taken.</summary>
             public bool BranchTaken;
         }
 
+        /// <summary>
+        /// Parse a comma-separated tokenized expression into a list of argument strings.
+        /// </summary>
+        /// <param name="tokenized">Tokenized input where commas are preserved as tokens.</param>
+        /// <returns>List of argument expressions (trimmed).</returns>
         List<string> ParseCommaSeparated(string tokenized)
         {
             var tokens = SplitTokens(tokenized);
@@ -196,6 +226,11 @@ namespace BooseApp
             return list;
         }
 
+        /// <summary>
+        /// Split a line into tokens. Operators and parentheses are returned as separate tokens.
+        /// </summary>
+        /// <param name="line">Input text to split.</param>
+        /// <returns>List of tokens.</returns>
         static List<string> SplitTokens(string line)
         {
             var res = new List<string>();
@@ -221,6 +256,9 @@ namespace BooseApp
             return res;
         }
 
+        /// <summary>
+        /// Join a contiguous range of tokens into a single expression string.
+        /// </summary>
         static string JoinTokens(List<string> tokens, int start, int count)
         {
             if (count <= 0) return "";
@@ -233,6 +271,13 @@ namespace BooseApp
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Evaluate an integer expression and return the integer result.
+        /// </summary>
+        /// <param name="expr">Expression string (tokenized by <see cref="SplitTokens"/>).</param>
+        /// <returns>Integer result.</returns>
+        /// <exception cref="FormatException">Thrown for malformed expressions.</exception>
+        /// <exception cref="KeyNotFoundException">Thrown when an identifier is undefined.</exception>
         int EvalInt(string expr)
         {
             var tokens = SplitTokens(expr);
@@ -305,6 +350,11 @@ namespace BooseApp
             return stack.Pop();
         }
 
+        /// <summary>
+        /// Evaluate a conditional expression used by <c>if</c> statements.
+        /// </summary>
+        /// <param name="cond">Condition expression string.</param>
+        /// <returns>True when the condition evaluates to non-zero (or comparison is true).</returns>
         bool EvalCond(string cond)
         {
             // recognise operators in order of length
@@ -335,14 +385,23 @@ namespace BooseApp
             return v != 0;
         }
 
+        /// <summary>
+        /// Return true when <paramref name="s"/> is a valid identifier (letter or underscore first).
+        /// </summary>
         static bool IsIdentifier(string s)
         {
             if (string.IsNullOrEmpty(s)) return false;
             return char.IsLetter(s[0]) || s[0] == '_';
         }
 
+        /// <summary>
+        /// Return true if the token is an arithmetic operator (+, -, *, /).
+        /// </summary>
         static bool IsOperator(string s) => s == "+" || s == "-" || s == "*" || s == "/";
 
+        /// <summary>
+        /// Return precedence value for arithmetic operators.
+        /// </summary>
         static int Precedence(string op) => op switch
         {
             "+" => 1,
@@ -352,6 +411,9 @@ namespace BooseApp
             _ => 0
         };
 
+        /// <summary>
+        /// Apply binary arithmetic operator to two operands.
+        /// </summary>
         static int ApplyOp(int a, int b, string op) => op switch
         {
             "+" => a + b,

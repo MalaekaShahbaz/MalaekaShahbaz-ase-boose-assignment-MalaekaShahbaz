@@ -8,22 +8,37 @@ namespace BooseApp
 {
     /// <summary>
     /// Simple real-number interpreter for a small BOOSE-like script.
-    /// Supports:
-    ///  - real variable declarations/assignments (e.g. "real pi = 3.14")
-    ///  - arithmetic with + - * / and parentheses
-    ///  - commands: pen r,g,b   moveto x,y   circle radius   write expr
-    /// Variables and numeric literals are parsed as double.
     /// </summary>
+    /// <remarks>
+    /// Supports:
+    /// - <c>real</c> variable declarations/assignments (e.g. <c>real pi = 3.14</c>),
+    /// - arithmetic with <c>+ - * /</c> and parentheses,
+    /// - commands: <c>pen r,g,b</c>, <c>moveto x,y</c>, <c>circle radius</c>, <c>write expr</c>.
+    /// Variables and numeric literals are parsed as <see cref="double"/>.
+    /// </remarks>
     public class AppReal : IInterpreter
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, double> _vars = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="AppReal"/>.
+        /// </summary>
+        /// <param name="canvas">Canvas used for drawing and text output. Must not be <c>null</c>.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <c>null</c>.</exception>
         public AppReal(ICanvas canvas)
         {
-            _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));
+            _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));                
         }
 
+        /// <summary>
+        /// Execute a multi-line program.
+        /// </summary>
+        /// <param name="program">Program text. Lines are normalized to LF and split. Null is ignored.</param>
+        /// <remarks>
+        /// Each non-empty, non-comment line is passed to <see cref="ProcessLine"/>.
+        /// Comments start with <c>//</c> or <c>*</c>.
+        /// </remarks>
         public void Run(string program)
         {
             if (program == null) return;
@@ -37,6 +52,11 @@ namespace BooseApp
             }
         }
 
+        /// <summary>
+        /// Process a single program line (declaration, assignment or command).
+        /// </summary>
+        /// <param name="line">A trimmed program line.</param>
+        /// <exception cref="FormatException">Thrown for malformed statements or wrong argument counts.</exception>
         void ProcessLine(string line)
         {
             // normalize commas into tokens
@@ -119,6 +139,11 @@ namespace BooseApp
             throw new InvalidOperationException($"Unknown command or statement: {line}");
         }
 
+        /// <summary>
+        /// Parse a comma-separated tokenized expression into argument strings.
+        /// </summary>
+        /// <param name="tokenized">A tokenized string (commas preserved).</param>
+        /// <returns>List of trimmed argument expressions.</returns>
         List<string> ParseCommaSeparated(string tokenized)
         {
             var tokens = SplitTokens(tokenized);
@@ -141,6 +166,11 @@ namespace BooseApp
             return list;
         }
 
+        /// <summary>
+        /// Split a line into tokens. Operators and parentheses are returned as separate tokens.
+        /// </summary>
+        /// <param name="line">Input text to split.</param>
+        /// <returns>List of tokens.</returns>
         static List<string> SplitTokens(string line)
         {
             var res = new List<string>();
@@ -166,6 +196,13 @@ namespace BooseApp
             return res;
         }
 
+        /// <summary>
+        /// Join a contiguous range of tokens into a single expression string.
+        /// </summary>
+        /// <param name="tokens">Token list.</param>
+        /// <param name="start">Start index.</param>
+        /// <param name="count">Number of tokens.</param>
+        /// <returns>Joined string (tokens separated by single spaces).</returns>
         static string JoinTokens(List<string> tokens, int start, int count)
         {
             if (count <= 0) return "";
@@ -178,6 +215,13 @@ namespace BooseApp
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Evaluate an arithmetic expression (double) using the shunting-yard algorithm.
+        /// </summary>
+        /// <param name="expr">Expression string (tokenized by <see cref="SplitTokens"/>).</param>
+        /// <returns>Evaluated <see cref="double"/> result.</returns>
+        /// <exception cref="FormatException">Thrown for malformed expressions.</exception>
+        /// <exception cref="KeyNotFoundException">Thrown when a referenced variable is undefined.</exception>
         double Eval(string expr)
         {
             var tokens = SplitTokens(expr);
@@ -250,14 +294,23 @@ namespace BooseApp
             return stack.Pop();
         }
 
+        /// <summary>
+        /// Return true when <paramref name="s"/> is a valid identifier (letter or underscore first).
+        /// </summary>
         static bool IsIdentifier(string s)
         {
             if (string.IsNullOrEmpty(s)) return false;
             return char.IsLetter(s[0]) || s[0] == '_';
         }
 
+        /// <summary>
+        /// Return true if the token is an arithmetic operator (<c>+</c>, <c>-</c>, <c>*</c>, <c>/</c>).
+        /// </summary>
         static bool IsOperator(string s) => s == "+" || s == "-" || s == "*" || s == "/";
 
+        /// <summary>
+        /// Return precedence value for arithmetic operators.
+        /// </summary>
         static int Precedence(string op) => op switch
         {
             "+" => 1,
@@ -267,6 +320,9 @@ namespace BooseApp
             _ => 0
         };
 
+        /// <summary>
+        /// Apply binary arithmetic operator to two double operands.
+        /// </summary>
         static double ApplyOp(double a, double b, string op) => op switch
         {
             "+" => a + b,
@@ -276,6 +332,10 @@ namespace BooseApp
             _ => throw new InvalidOperationException($"Unsupported operator {op}")
         };
 
+        /// <summary>
+        /// Clamp a double value to the 0..255 range and round to nearest integer value returned as double.
+        /// Returns 0 for NaN/Infinity.
+        /// </summary>
         static double ClampToByte(double d)
         {
             if (double.IsNaN(d) || double.IsInfinity(d)) return 0;

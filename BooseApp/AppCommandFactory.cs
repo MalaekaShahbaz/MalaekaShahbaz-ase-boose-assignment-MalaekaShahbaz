@@ -14,7 +14,7 @@ namespace BooseApp
     /// for any other command names.
     /// </summary>
     /// <seealso cref="BOOSE.CommandFactory"/>
-    internal class AppCommandFactory : CommandFactory
+    public class AppCommandFactory : CommandFactory
     {
 
         /// <summary>

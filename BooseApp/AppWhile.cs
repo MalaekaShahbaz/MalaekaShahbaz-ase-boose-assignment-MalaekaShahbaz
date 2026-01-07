@@ -7,20 +7,33 @@ using BOOSE;
 namespace BooseApp
 {
     /// <summary>
-    /// Interpreter that supports int variables, assignments and structured while/end while loops,
+    /// Interpreter that supports integer variables, assignments and structured while/end while loops,
     /// plus basic drawing commands: pen, moveto, circle, rect and nested if/else/end if inside blocks.
-    /// Implements IInterpreter.
+    /// Implements <see cref="IInterpreter"/>.
     /// </summary>
     public class AppWhile : IInterpreter
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, int> _vars = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="AppWhile"/>.
+        /// </summary>
+        /// <param name="canvas">Canvas used for drawing; must not be <c>null</c>.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <c>null</c>.</exception>
         public AppWhile(ICanvas canvas)
         {
             _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));
         }
 
+        /// <summary>
+        /// Execute the supplied program text.
+        /// </summary>
+        /// <param name="program">Program text. Lines are normalized to LF and split. Null is ignored.</param>
+        /// <remarks>
+        /// The interpreter executes the script as a top-level block to support nested control structures
+        /// (while, if/else). Comment lines start with <c>//</c> or <c>*</c>.
+        /// </remarks>
         public void Run(string program)
         {
             if (program == null) return;
@@ -29,7 +42,14 @@ namespace BooseApp
             ExecuteBlock(lines, 0, lines.Length);
         }
 
-        // Execute a contiguous block of lines [start, end)
+        /// <summary>
+        /// Execute a contiguous block of lines [start, end).
+        /// </summary>
+        /// <param name="lines">Array of program lines (untrimmed).</param>
+        /// <param name="start">Start index (inclusive).</param>
+        /// <param name="end">End index (exclusive).</param>
+        /// <exception cref="FormatException">Thrown for malformed statements or expressions.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when a block terminator is missing (e.g. missing 'end while' or 'end if').</exception>
         void ExecuteBlock(string[] lines, int start, int end)
         {
             int i = start;
@@ -128,7 +148,11 @@ namespace BooseApp
             }
         }
 
-        // Execute a single non-control line (commands already trimmed)
+        /// <summary>
+        /// Execute a single non-control line (commands already trimmed).
+        /// </summary>
+        /// <param name="line">Trimmed single command line.</param>
+        /// <exception cref="FormatException">Thrown for invalid argument counts or malformed expressions.</exception>
         void ExecuteSimpleLine(string line)
         {
             var parts = SplitTokens(line.Replace(",", " , "));
@@ -178,6 +202,13 @@ namespace BooseApp
             throw new InvalidOperationException($"Unknown statement: {line}");
         }
 
+        /// <summary>
+        /// Find the matching <c>end while</c> line for a <c>while</c> starting at <paramref name="startIndex"/>.
+        /// </summary>
+        /// <param name="lines">Program lines.</param>
+        /// <param name="startIndex">Index of the <c>while</c> header.</param>
+        /// <param name="limitExclusive">Search limit (exclusive).</param>
+        /// <returns>Index of matching <c>end while</c> or -1 if not found.</returns>
         int FindMatchingEndWhile(string[] lines, int startIndex, int limitExclusive)
         {
             int depth = 0;
@@ -194,6 +225,9 @@ namespace BooseApp
             return -1;
         }
 
+        /// <summary>
+        /// Find the matching <c>end if</c> for an <c>if</c> starting at <paramref name="startIndex"/>.
+        /// </summary>
         int FindMatchingEndIf(string[] lines, int startIndex, int limitExclusive)
         {
             int depth = 0;
@@ -210,6 +244,9 @@ namespace BooseApp
             return -1;
         }
 
+        /// <summary>
+        /// Find the <c>else</c> index within an if-block range, ignoring nested if blocks.
+        /// </summary>
         int FindElseIndex(string[] lines, int startInclusive, int endExclusive)
         {
             int depth = 0;
@@ -223,6 +260,9 @@ namespace BooseApp
             return -1;
         }
 
+        /// <summary>
+        /// Parse a comma-separated tokenized expression into a list of argument strings.
+        /// </summary>
         List<string> ParseCommaSeparated(string tokenized)
         {
             var tokens = SplitTokens(tokenized);
@@ -245,6 +285,9 @@ namespace BooseApp
             return list;
         }
 
+        /// <summary>
+        /// Split a line into tokens. Operators and parentheses are returned as separate tokens.
+        /// </summary>
         static List<string> SplitTokens(string line)
         {
             var res = new List<string>();
@@ -270,6 +313,9 @@ namespace BooseApp
             return res;
         }
 
+        /// <summary>
+        /// Join a contiguous range of tokens into a single expression string.
+        /// </summary>
         static string JoinTokens(List<string> tokens, int start, int count)
         {
             if (count <= 0) return "";
@@ -282,6 +328,11 @@ namespace BooseApp
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Evaluate an integer expression and return the integer result.
+        /// </summary>
+        /// <param name="expr">Expression string (tokenized by <see cref="SplitTokens"/>).</param>
+        /// <returns>Integer result.</returns>
         int EvalInt(string expr)
         {
             var tokens = SplitTokens(expr);
@@ -354,6 +405,11 @@ namespace BooseApp
             return stack.Pop();
         }
 
+        /// <summary>
+        /// Evaluate a conditional expression used by control statements.
+        /// </summary>
+        /// <param name="cond">Condition expression string.</param>
+        /// <returns>True when condition is non-zero or comparison evaluates to true.</returns>
         bool EvalCond(string cond)
         {
             var ops = new[] { "<=", ">=", "==", "!=", "<", ">" };
@@ -382,14 +438,23 @@ namespace BooseApp
             return v != 0;
         }
 
+        /// <summary>
+        /// Return true when <paramref name="s"/> is a valid identifier (letter or underscore first).
+        /// </summary>
         static bool IsIdentifier(string s)
         {
             if (string.IsNullOrEmpty(s)) return false;
             return char.IsLetter(s[0]) || s[0] == '_';
         }
 
+        /// <summary>
+        /// Return true if the token is an arithmetic operator (+, -, *, /).
+        /// </summary>
         static bool IsOperator(string s) => s == "+" || s == "-" || s == "*" || s == "/";
 
+        /// <summary>
+        /// Return precedence value for arithmetic operators.
+        /// </summary>
         static int Precedence(string op) => op switch
         {
             "+" => 1,
@@ -399,6 +464,9 @@ namespace BooseApp
             _ => 0
         };
 
+        /// <summary>
+        /// Apply binary arithmetic operator to two operands.
+        /// </summary>
         static int ApplyOp(int a, int b, string op) => op switch
         {
             "+" => a + b,

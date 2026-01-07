@@ -9,23 +9,35 @@ namespace BooseApp
 {
     /// <summary>
     /// Main application form for the BOOSE interpreter UI.
-    /// HOSTS the program in out textbox, a run button, an error log and a picture box that dispalyes the drawing canvas.
+    /// Hosts the program input textbox, a Run button, an error log and a picture box that displays the drawing canvas.
     /// </summary>
     /// <remarks>
-    /// the form creates as <see cref="IAppCanvas"/>, provides an <see cref="AppCommandFactory"/> to the parser and displayes concise
-    /// user facing error messages in <see cref="txtErrors"/>
+    /// The form creates a shared <see cref="ICanvas"/> (via <see cref="CanvasSingleton"/>),
+    /// provides an <see cref="AppCommandFactory"/> to the parser and shows concise user-facing
+    /// error messages in the error log textbox.
     /// </remarks>
     public partial class Form1 : Form
-
     {
+        /// <summary>
+        /// Shared canvas used by interpreters and commands.
+        /// </summary>
         public ICanvas myCanvas;
+
+        /// <summary>
+        /// Application command factory used by the parser.
+        /// </summary>
         public CommandFactory Factory;
+
+        /// <summary>
+        /// StoredProgram instance used by the parser/command system.
+        /// </summary>
         public StoredProgram Program;
+
         IParser Parser;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Form1"/> class.
-        /// Creates canvas and parser/factory instances amd writes BOOSE about info to the debug output and error log.
+        /// Creates canvas and parser/factory instances and writes BOOSE about info to debug output.
         /// </summary>
         public Form1()
         {
@@ -40,13 +52,23 @@ namespace BooseApp
             Parser = new Parser(Factory, Program);
         }
 
-
+        /// <summary>
+        /// Handles the form load event and initializes canvas size to match the picture box.
+        /// </summary>
         private void Form1_Load(object sender, EventArgs e)
         {
             myCanvas.Set(pictureBox1.Width, pictureBox1.Height);
         }
 
+        /// <summary>
+        /// Gets or sets the program text displayed in the main input textbox.
+        /// </summary>
         public string UserInput { get => textBox1.Text; set => textBox1.Text = value; }
+
+        /// <summary>
+        /// Click handler for the Run button. Selects the appropriate interpreter and runs the program text.
+        /// Errors are caught and displayed in the UI error log.
+        /// </summary>
         private void button1_Click(object sender, EventArgs e)
         {
             // clear visual canvas and error log before running new commands
@@ -110,20 +132,33 @@ namespace BooseApp
             }
         }
 
+        /// <summary>
+        /// Picture box click handler (no-op by default).
+        /// </summary>
         private void pictureBox1_Click(object sender, EventArgs e)
         {
         }
 
+        /// <summary>
+        /// Text changed handler for the main input textbox (no-op hook).
+        /// </summary>
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
         }
 
+        /// <summary>
+        /// Paint handler that draws the canvas backing bitmap into the picture box.
+        /// </summary>
         private void pictureBox1_Paint(object sender, PaintEventArgs e)
         {
             var bmp = (Bitmap)myCanvas.getBitmap();
             e.Graphics.DrawImageUnscaled(bmp, 0, 0);
         }
 
+        /// <summary>
+        /// Appends a timestamped message to the error log textbox in a thread-safe manner.
+        /// </summary>
+        /// <param name="message">Message to append to the error log.</param>
         private void LogError(string message)
         {
             if (textBox2 == null)
@@ -139,10 +174,16 @@ namespace BooseApp
             textBox2.AppendText($"{timestamp} - {message}{Environment.NewLine}");
         }
 
+        /// <summary>
+        /// Text changed handler for the error log textbox (no-op hook).
+        /// </summary>
         private void textBox2_TextChanged(object sender, EventArgs e)
         {
         }
 
+        /// <summary>
+        /// Panel paint handler (no-op hook).
+        /// </summary>
         private void panel1_Paint(object sender, PaintEventArgs e)
         {
         }

@@ -8,21 +8,38 @@ namespace BooseApp
 {
     /// <summary>
     /// Minimal interpreter for the small BOOSE-like script shown by the user.
-    /// - supports: variable declarations/assignments (int), basic expressions (+,-,*,/, parentheses)
-    /// - commands: pen r,g,b   moveto x,y   circle radius   rect width,height
-    /// - variable names may be used as arguments (e.g. circle radius, pen red,0,0)
-    /// This class is intentionally small and deterministic so it can be used from UI tests.
     /// </summary>
+    /// <remarks>
+    /// Supports:
+    /// - variable declarations/assignments (int),
+    /// - basic expressions (+, -, *, /, parentheses),
+    /// - commands: <c>pen r,g,b</c>, <c>moveto x,y</c>, <c>circle radius</c>, <c>rect width,height</c>.
+    /// Variable names may be used as arguments (e.g. <c>circle radius</c>).
+    /// This class is intentionally small and deterministic for UI tests.
+    /// </remarks>
     public class AppInt : IInterpreter
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, int> _vars = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="AppInt"/>.
+        /// </summary>
+        /// <param name="canvas">Canvas used for drawing; must not be <c>null</c>.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <c>null</c>.</exception>
         public AppInt(ICanvas canvas)
         {
             _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));
         }
 
+        /// <summary>
+        /// Execute a multi-line program.
+        /// </summary>
+        /// <param name="program">Program text. Lines are normalized to LF and split. Null is ignored.</param>
+        /// <remarks>
+        /// Each non-empty, non-comment line is processed by <see cref="ProcessLine"/>.
+        /// Comments start with <c>//</c> or <c>*</c>.
+        /// </remarks>
         public void Run(string program)
         {
             if (program == null) return;
@@ -38,12 +55,18 @@ namespace BooseApp
                 }
                 catch (Exception ex)
                 {
-                    // swallow for now; caller (UI) can display errors.
+                    // wrap to provide line context to caller
                     throw new InvalidOperationException($"Error processing line: '{line}' - {ex.Message}", ex);
                 }
             }
         }
 
+        /// <summary>
+        /// Process a single trimmed program line.
+        /// </summary>
+        /// <param name="line">A single program line (not null/empty).</param>
+        /// <exception cref="FormatException">If the statement or expression is malformed.</exception>
+        /// <exception cref="KeyNotFoundException">If an expression references an undefined variable.</exception>
         void ProcessLine(string line)
         {
             // normalize spacing around commas
@@ -126,10 +149,15 @@ namespace BooseApp
                 return;
             }
 
-            // unknown command -> ignore or throw
+            // unknown command -> throw
             throw new InvalidOperationException($"Unknown command or statement: {line}");
         }
 
+        /// <summary>
+        /// Parse a comma-separated tokenized expression into a list of argument strings.
+        /// </summary>
+        /// <param name="tokenized">A tokenized string where commas are preserved as tokens.</param>
+        /// <returns>List of argument expressions as strings.</returns>
         List<string> ParseCommaSeparated(string tokenized)
         {
             // tokenized is a string where commas were preserved as tokens: reconstruct simple split
@@ -154,6 +182,11 @@ namespace BooseApp
             return list;
         }
 
+        /// <summary>
+        /// Split a line into tokens. Operators and parentheses are returned as separate tokens.
+        /// </summary>
+        /// <param name="line">Input text to split.</param>
+        /// <returns>List of tokens.</returns>
         static List<string> SplitTokens(string line)
         {
             var res = new List<string>();
@@ -179,6 +212,9 @@ namespace BooseApp
             return res;
         }
 
+        /// <summary>
+        /// Join a contiguous range of tokens into a single expression string.
+        /// </summary>
         static string JoinTokens(List<string> tokens, int start, int count)
         {
             if (count <= 0) return "";
@@ -191,6 +227,13 @@ namespace BooseApp
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Evaluate an arithmetic expression and return the integer result.
+        /// </summary>
+        /// <param name="expr">Expression string (tokenized by <see cref="SplitTokens"/>).</param>
+        /// <returns>Integer result.</returns>
+        /// <exception cref="FormatException">Thrown for malformed expressions.</exception>
+        /// <exception cref="KeyNotFoundException">Thrown when an identifier is undefined.</exception>
         int Eval(string expr)
         {
             // Convert to tokens with SplitTokens and use shunting-yard to evaluate basic arithmetic.
@@ -268,6 +311,42 @@ namespace BooseApp
             return stack.Pop();
         }
 
+        /// <summary>
+        /// Evaluate a boolean condition expression used by <c>if</c>/<c>while</c>.
+        /// </summary>
+        /// <param name="cond">Condition expression string.</param>
+        /// <returns>True when the condition is non-zero.</returns>
+        bool EvalCond(string cond)
+        {
+            var ops = new[] { "<=", ">=", "==", "!=", "<", ">" };
+            foreach (var op in ops)
+            {
+                var idx = cond.IndexOf(op, StringComparison.Ordinal);
+                if (idx >= 0)
+                {
+                    var left = cond.Substring(0, idx).Trim();
+                    var right = cond.Substring(idx + op.Length).Trim();
+                    var a = Eval(left);
+                    var b = Eval(right);
+                    return op switch
+                    {
+                        "<=" => a <= b,
+                        ">=" => a >= b,
+                        "==" => a == b,
+                        "!=" => a != b,
+                        "<"  => a < b,
+                        ">"  => a > b,
+                        _ => throw new FormatException("Unknown comparison")
+                    };
+                }
+            }
+            var v = Eval(cond);
+            return v != 0;
+        }
+
+        /// <summary>
+        /// Return true when <paramref name="s"/> is a valid identifier (letter or underscore first).
+        /// </summary>
         static bool IsIdentifier(string s)
         {
             if (string.IsNullOrEmpty(s)) return false;
@@ -275,8 +354,14 @@ namespace BooseApp
             return false;
         }
 
+        /// <summary>
+        /// Return true if the token is an arithmetic operator (+, -, *, /).
+        /// </summary>
         static bool IsOperator(string s) => s == "+" || s == "-" || s == "*" || s == "/";
 
+        /// <summary>
+        /// Return precedence value for arithmetic operators.
+        /// </summary>
         static int Precedence(string op) => op switch
         {
             "+" => 1,
@@ -286,6 +371,9 @@ namespace BooseApp
             _ => 0
         };
 
+        /// <summary>
+        /// Apply binary arithmetic operator to two operands.
+        /// </summary>
         static int ApplyOp(int a, int b, string op) => op switch
         {
             "+" => a + b,

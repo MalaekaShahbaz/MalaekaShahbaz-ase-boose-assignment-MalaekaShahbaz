@@ -11,15 +11,18 @@ namespace BooseApp
 {   
     /// <summary>
     /// Interpreter extended with simple method definitions and calls.
-    /// Supports:
+    /// Supports method declaration form:
     ///   method int Name int p1, int p2
-    ///     Name = <expression>
+    ///     Name = &lt;expression&gt;
     ///   end method
+    /// and invocation:
     ///   call Name arg1 arg2
+    /// 
     /// The call evaluates the method body in a local scope and stores the result
     /// in a global variable named after the method so subsequent "write Name" or
     /// other expressions can reference it.
-    /// Implementation reuses most of the AppFor language features.
+    /// 
+    /// Implementation reuses most of the AppFor language features (loops, expressions, commands).
     /// </summary>
     public class AppMethods : IInterpreter
     {
@@ -30,11 +33,20 @@ namespace BooseApp
 
         readonly Dictionary<string, MethodDef> _methods = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="AppMethods"/>.
+        /// </summary>
+        /// <param name="canvas">Canvas used to draw output and text; must not be null.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is null.</exception>
         public AppMethods(ICanvas canvas)
         {
             _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));
         }
 
+        /// <summary>
+        /// Execute a multi-line program containing method definitions, calls and simple statements.
+        /// </summary>
+        /// <param name="program">Program text. Null is ignored. Lines are split on LF.</param>
         public void Run(string program)
         {
             if (program == null) return;
@@ -42,6 +54,14 @@ namespace BooseApp
             ExecuteBlock(lines, 0, lines.Length);
         }
 
+        /// <summary>
+        /// Execute a block (range) of program lines. Supports nested blocks for for/if/while.
+        /// </summary>
+        /// <param name="lines">Array of program lines.</param>
+        /// <param name="startInclusive">Start index (inclusive).</param>
+        /// <param name="endExclusive">End index (exclusive).</param>
+        /// <exception cref="FormatException">Thrown for malformed statements or headers.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when block terminators are missing.</exception>
         void ExecuteBlock(string[] lines, int startInclusive, int endExclusive)
         {
             int i = startInclusive;
@@ -274,6 +294,11 @@ namespace BooseApp
             }
         }
 
+        /// <summary>
+        /// Execute a simple command line: pen, moveto, circle, rect, write.
+        /// </summary>
+        /// <param name="line">Trimmed single line to execute.</param>
+        /// <exception cref="FormatException">Thrown for invalid argument counts or malformed expressions.</exception>
         void ExecuteSimpleLine(string line)
         {
             var parts = SplitTokens(line.Replace(",", " , "));
@@ -327,6 +352,13 @@ namespace BooseApp
             throw new InvalidOperationException($"Unknown statement: {line}");
         }
 
+        /// <summary>
+        /// Invoke a previously defined method by name with evaluated integer arguments.
+        /// </summary>
+        /// <param name="name">Method name from the call site.</param>
+        /// <param name="args">Already-evaluated integer arguments.</param>
+        /// <exception cref="KeyNotFoundException">Thrown when the method name does not exist and no close suggestion is found.</exception>
+        /// <exception cref="ArgumentException">Thrown when argument count does not match the method's parameter list.</exception>
         void InvokeMethod(string name, int[] args)
         {
             var requestedName = name; // keep original requested name (user input)
@@ -387,6 +419,12 @@ namespace BooseApp
             }
         }
 
+        /// <summary>
+        /// Suggest the closest method name from candidates using Levenshtein distance.
+        /// </summary>
+        /// <param name="name">Requested method name.</param>
+        /// <param name="candidates">Collection of available method names.</param>
+        /// <returns>Closest candidate when distance <= 2, otherwise null.</returns>
         string SuggestClosestMethod(string name, IEnumerable<string> candidates)
         {
             if (candidates == null) return null;
@@ -405,6 +443,13 @@ namespace BooseApp
             return bestDist <= 2 ? best : null;
         }
 
+        /// <summary>
+        /// Compute Levenshtein distance between two strings.
+        /// </summary>
+        /// <param name="a">First string.</param>
+        /// <param name="b">Second string.</param>
+        /// <param name="ignoreCase">True to compare case-insensitively.</param>
+        /// <returns>Distance (0 means equal).</returns>
         static int LevenshteinDistance(string a, string b, bool ignoreCase = false)
         {
             if (a == null) a = "";

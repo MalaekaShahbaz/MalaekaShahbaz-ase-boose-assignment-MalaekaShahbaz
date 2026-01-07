@@ -9,25 +9,45 @@ namespace BooseApp
 {
     /// <summary>
     /// Interpreter that supports integer variables, assignments and structured for/end for loops,
-    /// plus basic drawing commands: pen, moveto, circle, rect.
-    /// For header syntax:
-    ///   for <var> = <start> to <end> [step <stepExpr>]
-    /// Example:
-    ///   for count = 1 to 20 step 2
-    ///       circle count * 10
-    ///   end for
-    /// Implements IInterpreter.
+    /// plus basic drawing commands: <c>pen</c>, <c>moveto</c>, <c>circle</c>, <c>rect</c>.
     /// </summary>
+    /// <remarks>
+    /// For header syntax:
+    /// <code>
+    /// for &lt;var&gt; = &lt;start&gt; to &lt;end&gt; [step &lt;stepExpr&gt;]
+    /// </code>
+    /// Example:
+    /// <code>
+    /// for count = 1 to 20 step 2
+    ///     circle count * 10
+    /// end for
+    /// </code>
+    /// Implements <see cref="IInterpreter"/>.
+    /// </remarks>
     public class AppFor : IInterpreter
     {
         readonly ICanvas _canvas;
         readonly Dictionary<string, int> _vars = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="AppFor"/>.
+        /// </summary>
+        /// <param name="canvas">Canvas instance used for drawing; must not be <c>null</c>.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <c>null</c>.</exception>
         public AppFor(ICanvas canvas)
         {
             _canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));
         }
 
+        /// <summary>
+        /// Execute a multi-line program.
+        /// </summary>
+        /// <param name="program">
+        /// Program text. Lines are normalized to LF and split. Null is ignored.
+        /// </param>
+        /// <remarks>
+        /// Each non-empty, non-comment (<c>//</c> or <c>*</c>) line is processed by <see cref="ExecuteBlock"/>.
+        /// </remarks>
         public void Run(string program)
         {
             if (program == null) return;
@@ -35,6 +55,14 @@ namespace BooseApp
             ExecuteBlock(lines, 0, lines.Length);
         }
 
+        /// <summary>
+        /// Execute a block of lines (used for top-level and nested blocks).
+        /// </summary>
+        /// <param name="lines">Array of program lines (untrimmed).</param>
+        /// <param name="startInclusive">Start index in <paramref name="lines"/> (inclusive).</param>
+        /// <param name="endExclusive">End index in <paramref name="lines"/> (exclusive).</param>
+        /// <exception cref="FormatException">Thrown for malformed statements or headers.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when matching block terminators are missing.</exception>
         void ExecuteBlock(string[] lines, int startInclusive, int endExclusive)
         {
             int i = startInclusive;
@@ -185,6 +213,11 @@ namespace BooseApp
             }
         }
 
+        /// <summary>
+        /// Execute a single simple command line: <c>pen</c>, <c>moveto</c>, <c>circle</c>, <c>rect</c>.
+        /// </summary>
+        /// <param name="line">Trimmed, single-line command.</param>
+        /// <exception cref="FormatException">Thrown when a command has wrong argument count or arguments are invalid.</exception>
         void ExecuteSimpleLine(string line)
         {
             var parts = SplitTokens(line.Replace(",", " , "));
@@ -229,6 +262,9 @@ namespace BooseApp
             throw new InvalidOperationException($"Unknown statement: {line}");
         }
 
+        /// <summary>
+        /// Find the matching <c>end for</c> line for a <c>for</c> starting at <paramref name="startIndex"/>.
+        /// </summary>
         int FindMatchingEndFor(string[] lines, int startIndex, int limitExclusive)
         {
             int depth = 0;
@@ -290,6 +326,9 @@ namespace BooseApp
             return -1;
         }
 
+        /// <summary>
+        /// Parse a comma-separated tokenized expression into a list of argument strings.
+        /// </summary>
         List<string> ParseCommaSeparated(string tokenized)
         {
             var tokens = SplitTokens(tokenized);
@@ -312,6 +351,10 @@ namespace BooseApp
             return list;
         }
 
+        /// <summary>
+        /// Split a line into tokens. Operators and parentheses are returned as separate tokens.
+        /// Leading sign on numbers is preserved.
+        /// </summary>
         static List<string> SplitTokens(string line)
         {
             var res = new List<string>();
@@ -345,6 +388,9 @@ namespace BooseApp
             return res;
         }
 
+        /// <summary>
+        /// Join a contiguous range of tokens into a single expression string.
+        /// </summary>
         static string JoinTokens(List<string> tokens, int start, int count)
         {
             if (count <= 0) return "";
@@ -357,6 +403,13 @@ namespace BooseApp
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Evaluate an integer expression and return the integer result.
+        /// </summary>
+        /// <param name="expr">Expression string (tokenized by <see cref="SplitTokens"/>).</param>
+        /// <returns>Integer result.</returns>
+        /// <exception cref="FormatException">Thrown for malformed expressions.</exception>
+        /// <exception cref="KeyNotFoundException">Thrown when an identifier is undefined.</exception>
         int EvalInt(string expr)
         {
             var tokens = SplitTokens(expr);
@@ -429,6 +482,9 @@ namespace BooseApp
             return stack.Pop();
         }
 
+        /// <summary>
+        /// Evaluate a boolean condition expression (used by if/while).
+        /// </summary>
         bool EvalCond(string cond)
         {
             var ops = new[] { "<=", ">=", "==", "!=", "<", ">" };
