@@ -45,6 +45,9 @@ namespace BooseApp
             Debug.WriteLine("starting BOOSE.app");
             Debug.WriteLine(AboutBOOSE.about());
 
+            // also write the about text into the UI error log textbox
+            LogError(AboutBOOSE.about());
+
             // Use singleton canvas
             myCanvas = CanvasSingleton.Instance;
             Factory = new AppCommandFactory();
