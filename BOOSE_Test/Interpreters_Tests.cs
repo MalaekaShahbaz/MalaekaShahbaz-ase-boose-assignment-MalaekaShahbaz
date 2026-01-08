@@ -6,9 +6,23 @@ using BOOSE;
 
 namespace BooseApp.Tests
 {
+    /// <summary>
+    /// Collection of integration-style unit tests that exercise the various interpreter
+    /// implementations provided by the BooseApp project.
+    /// </summary>
+    /// <remarks>
+    /// Each test creates an <see cref="IAppCanvas"/> and a specific interpreter, runs a small
+    /// program snippet and asserts the canvas final state (pen position, colour, etc.) or that
+    /// commands execute without throwing. These tests validate interoperability between the
+    /// interpreters and the application canvas implementation.
+    /// </remarks>
     [TestClass]
     public class Interpreters_Tests
     {
+        /// <summary>
+        /// Verifies that the integer interpreter (<see cref="AppInt"/>) correctly processes
+        /// <c>moveto</c> and <c>pen</c> commands and updates the canvas position and pen colour.
+        /// </summary>
         [TestMethod]
         public void AppInt_MovetoAndPen_UpdatesCanvas()
         {
@@ -28,6 +42,10 @@ namespace BooseApp.Tests
             Assert.AreEqual(Color.FromArgb(10,20,30), (Color)canvas.PenColour);
         }
 
+        /// <summary>
+        /// Verifies that the real-number interpreter (<see cref="AppReal"/>) rounds coordinates
+        /// when executing a <c>moveto</c> with fractional values.
+        /// </summary>
         [TestMethod]
         public void AppReal_Moveto_RoundsCoordinates()
         {
@@ -42,6 +60,10 @@ namespace BooseApp.Tests
             Assert.AreEqual(20, canvas.Ypos);
         }
 
+        /// <summary>
+        /// Verifies that the <see cref="AppFor"/> interpreter executes a <c>for</c> loop and that
+        /// the final <c>moveto</c> reflects the last iteration.
+        /// </summary>
         [TestMethod]
         public void AppFor_Loop_ExecutesLastMoveto()
         {
@@ -60,6 +82,10 @@ namespace BooseApp.Tests
             Assert.AreEqual(0, canvas.Ypos);
         }
 
+        /// <summary>
+        /// Verifies that the <see cref="AppWhile"/> interpreter executes the body of a
+        /// <c>while</c> loop the correct number of times and updates the canvas accordingly.
+        /// </summary>
         [TestMethod]
         public void AppWhile_Loop_ExecutesBody()
         {
@@ -80,6 +106,10 @@ namespace BooseApp.Tests
             Assert.AreEqual(5, canvas.Ypos);
         }
 
+        /// <summary>
+        /// Verifies that method definitions and calls via <see cref="AppMethods"/> execute
+        /// without exception (including minor name autocorrection) and that subsequent commands run.
+        /// </summary>
         [TestMethod]
         public void AppMethods_CallAndWrite_NoExceptionAndMovetoWorks()
         {
@@ -102,6 +132,10 @@ namespace BooseApp.Tests
             Assert.AreEqual(100, canvas.Ypos);
         }
 
+        /// <summary>
+        /// Verifies <c>array</c>, <c>poke</c> and <c>peek</c> operations in the <see cref="Array"/>
+        /// interpreter and that a following <c>moveto</c> updates the canvas.
+        /// </summary>
         [TestMethod]
         public void Array_PokePeek_NoExceptionAndMoveto()
         {
@@ -121,6 +155,10 @@ namespace BooseApp.Tests
             Assert.AreEqual(20, canvas.Ypos);
         }
 
+        /// <summary>
+        /// Verifies that the boolean interpreter (<see cref="AppBool"/>) can write a boolean
+        /// value and that subsequent drawing commands (like <c>moveto</c>) still execute.
+        /// </summary>
         [TestMethod]
         public void AppBool_Write_AndMoveto()
         {
@@ -139,6 +177,10 @@ namespace BooseApp.Tests
             Assert.AreEqual(6, canvas.Ypos);
         }
 
+        /// <summary>
+        /// Verifies that the application command factory (<see cref="AppCommandFactory"/>)
+        /// returns concrete command implementations for common command names.
+        /// </summary>
         [TestMethod]
         public void AppCommandFactory_Returns_AppCommands()
         {
